@@ -1,0 +1,83 @@
+3. AUTOMATIC WHATSAPP NOTIFICATION
+-----------------------------------------
+
+- When an order is successfully placed, automatically send a WhatsApp message to the hotel owner.
+- This should be done from the backend (no user action required).
+- Use a WhatsApp API provider (like Twilio or similar service).
+
+Message should include:
+- Order ID
+- Customer name and phone
+- Items and quantities
+- Total amount
+- Delivery charge
+- Delivery type
+- Address
+
+Requirements:
+- Trigger only after order is successfully saved
+- Handle failures gracefully (order should still succeed even if message fails)
+
+-----------------------------------------
+4. ADMIN DASHBOARD
+-----------------------------------------
+
+Create a simple admin panel.
+
+Requirements:
+- Route: /admin
+- Basic login (static username and password)
+
+Dashboard Features:
+- View all orders
+- Display:
+  - Order ID
+  - Customer name
+  - Phone number
+  - Items
+  - Total amount
+  - Delivery type
+  - Order status
+
+Actions:
+- Mark order as Completed
+- Delete order
+
+-----------------------------------------
+5. ORDER STORAGE
+-----------------------------------------
+
+Ensure orders are stored with:
+- Order ID
+- Customer details
+- Items and quantities
+- Meal type
+- Delivery charge
+- Total amount
+- Status (Pending / Completed)
+- Timestamp
+
+-----------------------------------------
+6. USER EXPERIENCE IMPROVEMENTS
+-----------------------------------------
+
+- Show order success message with Order ID
+- Display delivery charge breakdown clearly
+- Keep UI clean and mobile-friendly
+
+-----------------------------------------
+7. VALIDATION
+-----------------------------------------
+
+- Validate all required fields before placing order
+- Ensure delivery calculation is correct
+- Ensure time restriction is enforced
+
+-----------------------------------------
+8. IMPORTANT INSTRUCTIONS
+-----------------------------------------
+
+- Do NOT overwrite existing working code
+- Extend current logic carefully
+- Reuse existing components where possible
+- Keep code modular and maintainable
