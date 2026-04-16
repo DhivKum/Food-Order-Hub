@@ -9,7 +9,7 @@ import { useColors } from "@/hooks/useColors";
 
 export default function CartBadge() {
   const colors = useColors();
-  const { totalItems, totalPrice } = useCart();
+  const { totalItems, subtotal } = useCart();
   const router = useRouter();
 
   if (totalItems === 0) return null;
@@ -26,8 +26,10 @@ export default function CartBadge() {
       <View style={styles.badge}>
         <Text style={styles.badgeCount}>{totalItems}</Text>
       </View>
-      <Text style={styles.text}>{totalItems} item{totalItems > 1 ? "s" : ""} added</Text>
-      <Text style={styles.price}>₹{totalPrice}</Text>
+      <Text style={styles.text}>
+        {totalItems} item{totalItems > 1 ? "s" : ""} added
+      </Text>
+      <Text style={styles.price}>₹{subtotal}</Text>
       <Feather name="arrow-right" size={16} color="#fff" />
     </TouchableOpacity>
   );
@@ -59,21 +61,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginRight: 10,
   },
-  badgeCount: {
-    color: "#fff",
-    fontSize: 12,
-    fontWeight: "700",
-  },
-  text: {
-    flex: 1,
-    color: "#fff",
-    fontSize: 14,
-    fontWeight: "600",
-  },
-  price: {
-    color: "#fff",
-    fontSize: 16,
-    fontWeight: "700",
-    marginRight: 8,
-  },
+  badgeCount: { color: "#fff", fontSize: 12, fontWeight: "700" },
+  text: { flex: 1, color: "#fff", fontSize: 14, fontWeight: "600" },
+  price: { color: "#fff", fontSize: 16, fontWeight: "700", marginRight: 8 },
 });

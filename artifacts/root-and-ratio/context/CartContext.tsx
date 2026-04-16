@@ -7,28 +7,11 @@ import React, {
   useState,
 } from "react";
 
-export type MealType = "breakfast" | "lunch" | "dinner";
+import { calculateDeliveryCharge, DeliveryResult } from "@/utils/orderUtils";
+import { CartItem, MealType, Order } from "@/types/order";
 
-export interface CartItem {
-  id: string;
-  day: string;
-  mealType: MealType;
-  items: string[];
-  price: number;
-  quantity: number;
-}
-
-export interface Order {
-  id: string;
-  customerName: string;
-  phone: string;
-  address: string;
-  deliveryType: "delivery" | "pickup";
-  items: CartItem[];
-  total: number;
-  paymentStatus: "pending" | "paid" | "cod";
-  createdAt: string;
-}
+// Re-export so existing imports from "@/context/CartContext" keep working
+export type { MealType, CartItem, Order };
 
 interface CartContextType {
   cart: CartItem[];
@@ -37,7 +20,8 @@ interface CartContextType {
   updateQuantity: (id: string, quantity: number) => void;
   clearCart: () => void;
   totalItems: number;
-  totalPrice: number;
+  subtotal: number;
+  delivery: DeliveryResult;
   orders: Order[];
   addOrder: (order: Order) => void;
 }
@@ -130,10 +114,11 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
-  const totalPrice = cart.reduce(
+  const subtotal = cart.reduce(
     (sum, item) => sum + item.price * item.quantity,
     0
   );
+  const delivery = calculateDeliveryCharge(cart);
 
   return (
     <CartContext.Provider
@@ -144,7 +129,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         updateQuantity,
         clearCart,
         totalItems,
-        totalPrice,
+        subtotal,
+        delivery,
         orders,
         addOrder,
       }}
