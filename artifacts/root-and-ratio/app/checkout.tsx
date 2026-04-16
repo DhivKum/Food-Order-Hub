@@ -185,27 +185,32 @@ export default function CheckoutScreen() {
           </View>
         )}
 
-        {/* Pre-order Info (all allowed) */}
-        {!hasBlocked && (
-          <View
-            style={[
-              styles.infoCard,
-              { backgroundColor: colors.primary + "10", borderColor: colors.primary + "30" },
-            ]}
-          >
-            <Feather name="clock" size={14} color={colors.primary} />
-            <View style={{ flex: 1 }}>
-              {[...new Set(cart.map((c) => c.mealType))].map((t) => (
-                <Text
-                  key={t}
-                  style={[styles.infoText, { color: colors.primary }]}
-                >
-                  {MEAL_LABEL[t]}: {getCutoffLabel(t)}
-                </Text>
-              ))}
+        {/* Pre-order Info (all allowed) — only breakfast/lunch have advance cutoff */}
+        {!hasBlocked && (() => {
+          const types = [...new Set(cart.map((c) => c.mealType))].filter(
+            (t) => t === "breakfast" || t === "lunch"
+          );
+          return types.length > 0 ? (
+            <View
+              style={[
+                styles.infoCard,
+                { backgroundColor: colors.primary + "10", borderColor: colors.primary + "30" },
+              ]}
+            >
+              <Feather name="clock" size={14} color={colors.primary} />
+              <View style={{ flex: 1 }}>
+                {types.map((t) => (
+                  <Text
+                    key={t}
+                    style={[styles.infoText, { color: colors.primary }]}
+                  >
+                    {MEAL_LABEL[t]}: {getCutoffLabel(t)}
+                  </Text>
+                ))}
+              </View>
             </View>
-          </View>
-        )}
+          ) : null;
+        })()}
 
         {/* Order Summary */}
         <View

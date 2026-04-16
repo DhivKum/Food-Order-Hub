@@ -31,7 +31,7 @@ export default function MealCard({ meal }: MealCardProps) {
   const cartItem = cart.find((c) => c.id === meal.id);
   const quantity = cartItem?.quantity ?? 0;
   const mealColor = MEAL_COLORS[meal.mealType];
-  const allowed = isOrderAllowed(meal.mealType);
+  const allowed = isOrderAllowed(meal.mealType, meal.day);
 
   const handleAdd = () => {
     if (!allowed) return;

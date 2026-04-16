@@ -35,7 +35,7 @@ export function calculateDeliveryCharge(cartItems: CartItem[]): DeliveryResult {
   return { total, breakdown };
 }
 
-// ─── Pre-Order Time Constraint ─────────────────────────────────────────────
+// ─── IST Helpers ───────────────────────────────────────────────────────────
 
 function getISTNow(): Date {
   const now = new Date();
@@ -44,28 +44,70 @@ function getISTNow(): Date {
   return new Date(utcMs + IST_OFFSET_MS);
 }
 
-export function isOrderAllowed(mealType: MealType): boolean {
+const DAY_NAME_TO_JS_INDEX: Record<string, number> = {
+  Sunday: 0,
+  Monday: 1,
+  Tuesday: 2,
+  Wednesday: 3,
+  Thursday: 4,
+  Friday: 5,
+  Saturday: 6,
+};
+
+/**
+ * Returns an IST Date object set to midnight of the NEXT (or current-day)
+ * occurrence of `dayName`.  If today is already that day, returns today.
+ */
+function getUpcomingDateForDay(dayName: string): Date {
   const now = getISTNow();
-  const cutoff = new Date(now);
+  const todayIdx = now.getDay();
+  const targetIdx = DAY_NAME_TO_JS_INDEX[dayName] ?? 1;
+
+  let daysUntil = targetIdx - todayIdx;
+  if (daysUntil < 0) daysUntil += 7;
+
+  const date = new Date(now);
+  date.setDate(now.getDate() + daysUntil);
+  date.setHours(0, 0, 0, 0);
+  return date;
+}
+
+// ─── Pre-Order Time Constraint ─────────────────────────────────────────────
+
+/**
+ * Returns true if it is still within the ordering window for this meal.
+ * - Breakfast / Lunch: must order before 8 PM the day before the meal
+ * - Dinner: must order before 12 PM on the day of the meal
+ */
+export function isOrderAllowed(mealType: MealType, day: string): boolean {
+  const now = getISTNow();
+  const mealDate = getUpcomingDateForDay(day);
+
+  const cutoff = new Date(mealDate);
 
   if (mealType === "breakfast" || mealType === "lunch") {
-    cutoff.setDate(now.getDate() - 1);
+    cutoff.setDate(mealDate.getDate() - 1);
     cutoff.setHours(20, 0, 0, 0);
   } else {
     cutoff.setHours(12, 0, 0, 0);
   }
 
-  return now <= cutoff;
+  return now.getTime() <= cutoff.getTime();
 }
 
 export function getCutoffLabel(mealType: MealType): string {
   if (mealType === "breakfast" || mealType === "lunch") {
-    return "Order before 8 PM (previous day)";
+    return "Order before 8 PM";
   }
-  return "Order before 12 PM (same day)";
+  return "Order before 12 PM";
 }
 
 export function getBlockedMealTypes(cartItems: CartItem[]): MealType[] {
-  const types = new Set(cartItems.map((c) => c.mealType));
-  return [...types].filter((t) => !isOrderAllowed(t));
+  const blocked = new Set<MealType>();
+  for (const item of cartItems) {
+    if (!isOrderAllowed(item.mealType, item.day)) {
+      blocked.add(item.mealType);
+    }
+  }
+  return [...blocked];
 }

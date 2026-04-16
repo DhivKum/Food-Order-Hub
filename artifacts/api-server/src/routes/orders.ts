@@ -6,6 +6,7 @@ type MealType = "breakfast" | "lunch" | "dinner";
 
 interface CartItem {
   id: string;
+  day: string;
   mealType: MealType;
   quantity: number;
   price: number;
@@ -20,18 +21,43 @@ function getISTNow(): Date {
   return new Date(utcMs + IST_OFFSET_MS);
 }
 
-function isOrderAllowed(mealType: MealType): boolean {
+const DAY_NAME_TO_JS_INDEX: Record<string, number> = {
+  Sunday: 0,
+  Monday: 1,
+  Tuesday: 2,
+  Wednesday: 3,
+  Thursday: 4,
+  Friday: 5,
+  Saturday: 6,
+};
+
+function getUpcomingDateForDay(dayName: string): Date {
   const now = getISTNow();
-  const cutoff = new Date(now);
+  const todayIdx = now.getDay();
+  const targetIdx = DAY_NAME_TO_JS_INDEX[dayName] ?? 1;
+
+  let daysUntil = targetIdx - todayIdx;
+  if (daysUntil < 0) daysUntil += 7;
+
+  const date = new Date(now);
+  date.setDate(now.getDate() + daysUntil);
+  date.setHours(0, 0, 0, 0);
+  return date;
+}
+
+function isOrderAllowed(mealType: MealType, day: string): boolean {
+  const now = getISTNow();
+  const mealDate = getUpcomingDateForDay(day);
+  const cutoff = new Date(mealDate);
 
   if (mealType === "breakfast" || mealType === "lunch") {
-    cutoff.setDate(now.getDate() - 1);
+    cutoff.setDate(mealDate.getDate() - 1);
     cutoff.setHours(20, 0, 0, 0);
   } else {
     cutoff.setHours(12, 0, 0, 0);
   }
 
-  return now <= cutoff;
+  return now.getTime() <= cutoff.getTime();
 }
 
 function calculateDeliveryCharge(cartItems: CartItem[]): number {
@@ -56,23 +82,22 @@ function calculateDeliveryCharge(cartItems: CartItem[]): number {
 // ─── POST /api/validate-order ────────────────────────────────────────────────
 
 router.post("/validate-order", (req, res) => {
-  const { mealTypes, cartItems, deliveryType } = req.body as {
-    mealTypes: MealType[];
+  const { cartItems, deliveryType } = req.body as {
+    mealTypes?: MealType[];
     cartItems: CartItem[];
     deliveryType: "delivery" | "pickup";
   };
 
   const errors: string[] = [];
 
-  // Validate pre-order time constraints
-  for (const mealType of mealTypes ?? []) {
-    if (!isOrderAllowed(mealType)) {
+  for (const item of cartItems ?? []) {
+    if (!isOrderAllowed(item.mealType, item.day)) {
       const label =
-        mealType === "breakfast" || mealType === "lunch"
-          ? "Order before 8 PM (previous day)"
-          : "Order before 12 PM (same day)";
+        item.mealType === "breakfast" || item.mealType === "lunch"
+          ? "Order before 8 PM"
+          : "Order before 12 PM";
       errors.push(
-        `Pre-order closed for ${mealType}. ${label}.`
+        `Pre-order closed for ${item.mealType} on ${item.day}. ${label}.`
       );
     }
   }
@@ -82,7 +107,6 @@ router.post("/validate-order", (req, res) => {
     return;
   }
 
-  // Recalculate delivery charge
   const deliveryCharge =
     deliveryType === "delivery"
       ? calculateDeliveryCharge(cartItems ?? [])

@@ -138,7 +138,7 @@ export default function HomeScreen() {
             </Text>
           </View>
           <Text style={[styles.pickupNote, { color: colors.primary }]}>
-            Self-Pickup Available · Also on Swiggy &amp; Zomato
+            Self-Pickup Available
           </Text>
         </View>
 
