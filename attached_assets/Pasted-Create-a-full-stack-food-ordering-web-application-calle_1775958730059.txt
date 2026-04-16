@@ -1,0 +1,93 @@
+Create a full-stack food ordering web application called "Root & Ratio".
+
+Purpose:
+A healthy food ordering app focused on millet-based breakfast, lunch, and dinner plans.
+
+Tech Stack:
+- Frontend: React (mobile-friendly, clean UI)
+- Backend: Node.js with Express
+- Database: JSON or simple in-memory storage
+- Payment: Integrate Razorpay (India) or Stripe (test mode)
+
+Brand Details:
+- Shop Name: Root & Ratio
+- Tagline: High Fiber, Moderate Protein, Essential Fat
+- Phone Number: 8148380121
+- Location: No 4/16 MR Radha Salai, 1st Floor, Siruseri, Chennai - 603103
+
+Core Features:
+
+1. Home Page:
+- Show logo/title "Root & Ratio"
+- Display weekly menu (Monday to Saturday)
+- Highlight millet-based healthy meals
+
+2. Menu Page:
+- Show categorized menu:
+  - Breakfast (₹130)
+  - Lunch (₹170)
+  - Dinner (₹130)
+
+- Menu items:
+
+Monday:
+Breakfast: Corn dosa, chutney, sambar, chickpea salad
+Lunch: Hand pounded rice, sambar, poriyal, kootu, rasam, chickpea salad, curd
+Dinner: Ragi idli, chutney, sambar, chickpea salad
+
+Tuesday:
+Breakfast: Thinai pongal, chutney, sambar, rajma salad
+Lunch: Karuppu kavuni rice, kara kuzhambu, poriyal, kootu, rasam, rajma salad, curd
+Dinner: Kambu dosa, chutney, sambar, rajma salad
+
+Wednesday:
+Breakfast: Mixed millet idli, chutney, sambar, green gram salad
+Lunch: Mapillai samba rice, sambar, poriyal, kootu, rasam, green gram salad, curd
+Dinner: Ragi vegetable adai, chutney, green gram salad
+
+Thursday:
+Breakfast: Horse gram dosa, chutney, sambar, peanut salad
+Lunch: Samba wheat rice, onion gravy, poriyal, kootu, rasam, peanut salad, curd
+Dinner: Kambu upma with peanuts
+
+Friday:
+Breakfast: Ragi dosa, chutney, sambar, white chickpea salad
+Lunch: Pongar rice, green gram gravy, poriyal, kootu, rasam, chickpea salad, curd
+Dinner: Navadhanyam dosa, chutney, sambar, chickpea salad
+
+Saturday:
+Breakfast: Kambu idli, chutney, sambar, karamani salad
+Lunch: Hand-pounded rice, garlic gravy, poriyal, kootu, rasam, karamani salad, curd
+Dinner: Ragi wheat dosa, chutney, sambar, karamani salad
+
+3. Cart:
+- Add/remove items
+- Show total price
+- Select meal type (breakfast/lunch/dinner)
+
+4. Checkout:
+- Enter name, phone, address
+- Select delivery or self-pickup
+
+5. Payment Integration:
+- Razorpay integration (test mode)
+- After payment, show "Order Confirmed"
+
+6. Order API:
+- Save orders in backend (JSON)
+- Store: customer name, phone, items, total, payment status
+
+7. UI Features:
+- Mobile responsive
+- Clean food cards with pricing
+- WhatsApp order button (using phone number)
+
+8. Extra:
+- Show meal timing:
+  - Breakfast: 8:00 AM
+  - Lunch: 12:30 PM
+  - Dinner: 7:00 PM
+
+Deployment:
+- Make it runnable on Replit
+- Include environment variables for payment keys
